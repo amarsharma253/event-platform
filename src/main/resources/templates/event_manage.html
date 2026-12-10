@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <title>Manage Event</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark px-4">
+    <a class="navbar-brand fw-bold" href="/dashboard">← Dashboard | <span th:text="${event.name}"></span></a>
+    <div class="d-flex gap-2">
+        <a th:href="@{'/events/' + ${event.id} + '/preview'}" target="_blank" class="btn btn-outline-info btn-sm">Preview Page</a>
+        <a th:if="${event.status == 'PUBLISHED'}" th:href="@{'/event/' + ${event.slug}}" target="_blank" class="btn btn-success btn-sm">Open Public Link ↗</a>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <!-- Top Bar: Status, Public Link & Stats -->
+    <div class="card border-0 shadow-sm p-3 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-primary me-2" th:text="${event.status}"></span>
+                <span class="text-muted small">Public URL: <code th:text="'http://localhost:8081/event/' + ${event.slug}"></code></span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <form th:action="@{'/events/' + ${event.id} + '/status'}" method="post" class="d-inline">
+                    <button name="status" value="PUBLISHED" class="btn btn-success btn-sm">Publish</button>
+                    <button name="status" value="DRAFT" class="btn btn-secondary btn-sm">Unpublish</button>
+                    <button name="status" value="CLOSED" class="btn btn-warning btn-sm">Close Reg</button>
+                    <button name="status" value="CANCELLED" class="btn btn-outline-danger btn-sm">Cancel</button>
+                    <button name="status" value="DELETE" class="btn btn-danger btn-sm">Delete</button>
+
+                </form>
+            </div>
+        </div>
+        <hr>
+        <div class="row text-center">
+            <div class="col-4"><small class="text-muted">Total Registrations</small><h4 class="fw-bold mb-0" th:text="${totalBooked}">0</h4></div>
+            <div class="col-4"><small class="text-muted">Total Capacity</small><h4 class="fw-bold mb-0" th:text="${totalCapacity}">0</h4></div>
+            <div class="col-4"><small class="text-muted">Seats Remaining</small><h4 class="fw-bold text-success mb-0" th:text="${remainingSeats}">0</h4></div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+        <li class="nav-item"><button class="nav-link" th:classappend="${param.tab == null || param.tab[0] == 'landing'} ? 'active'" data-bs-toggle="pill" data-bs-target="#tab-landing">1. Landing Page Builder</button></li>
+        <li class="nav-item"><button class="nav-link" th:classappend="${param.tab != null && param.tab[0] == 'form'} ? 'active'" data-bs-toggle="pill" data-bs-target="#tab-form">2. Dynamic Form Builder</button></li>
+        <li class="nav-item"><button class="nav-link" th:classappend="${param.tab != null && param.tab[0] == 'tickets'} ? 'active'" data-bs-toggle="pill" data-bs-target="#tab-tickets">3. Ticket Categories</button></li>
+        <li class="nav-item"><button class="nav-link" th:classappend="${param.tab != null && param.tab[0] == 'participants'} ? 'active'" data-bs-toggle="pill" data-bs-target="#tab-participants">4. Participants & CSV</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-edit">5. Edit Basic Info</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- TAB 1: LANDING PAGE BUILDER -->
+        <div class="tab-pane fade" th:classappend="${param.tab == null || param.tab[0] == 'landing'} ? 'show active'" id="tab-landing">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm p-4">
+                        <h5 class="fw-bold mb-3">Customize Landing Page Content & Theme</h5>
+                        <form th:action="@{'/events/' + ${event.id} + '/landing'}" method="post" enctype="multipart/form-data">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6"><label class="form-label">Page Main Heading</label><input type="text" name="pageHeading" class="form-control" th:value="${event.pageHeading}"></div>
+                                <div class="col-md-3"><label class="form-label">Theme Color</label><input type="color" name="themeColor" class="form-control form-control-color w-100" th:value="${event.themeColor}"></div>
+                                <div class="col-md-3"><label class="form-label">Font Style</label>
+                                    <select name="fontFamily" class="form-select">
+                                        <option value="sans-serif" th:selected="${event.fontFamily == 'sans-serif'}">Modern Sans</option>
+                                        <option value="serif" th:selected="${event.fontFamily == 'serif'}">Classic Serif</option>
+                                        <option value="monospace" th:selected="${event.fontFamily == 'monospace'}">Tech Mono</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3"><label class="form-label">Upload Custom Banner</label><input type="file" name="customBanner" class="form-control" accept="image/*"></div>
+                            <div class="mb-3"><label class="form-label">Event Highlights</label><textarea name="highlights" class="form-control" rows="2" th:text="${event.highlights}" placeholder="Key takeaways, prizes, perks..."></textarea></div>
+                            <div class="mb-3"><label class="form-label">About the Event</label><textarea name="aboutSection" class="form-control" rows="3" th:text="${event.aboutSection}"></textarea></div>
+                            <div class="mb-3"><label class="form-label">Event Schedule</label><textarea name="scheduleSection" class="form-control" rows="3" th:text="${event.scheduleSection}" placeholder="10:00 AM - Opening Keynote..."></textarea></div>
+                            <div class="mb-3"><label class="form-label">Speakers / Guests</label><textarea name="speakersSection" class="form-control" rows="2" th:text="${event.speakersSection}" placeholder="Speaker names & designations..."></textarea></div>
+                            <div class="mb-3"><label class="form-label">Sponsors</label><textarea name="sponsorsSection" class="form-control" rows="2" th:text="${event.sponsorsSection}" placeholder="Sponsor names..."></textarea></div>
+                            <div class="mb-3"><label class="form-label">FAQs</label><textarea name="faqsSection" class="form-control" rows="3" th:text="${event.faqsSection}" placeholder="Q: Who can join? A: Open to all..."></textarea></div>
+                            <button type="submit" class="btn btn-primary">Save Landing Page</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm p-3">
+                        <h6 class="fw-bold mb-2">Section Order & Visibility</h6>
+                        <p class="text-muted small">Move sections Up/Down or remove them from the public page.</p>
+                        <ul class="list-group mb-3">
+                            <li class="list-group-item d-flex justify-content-between align-items-center" th:each="sec : ${sectionsList}">
+                                <span class="fw-semibold small" th:text="${sec}"></span>
+                                <form th:action="@{'/events/' + ${event.id} + '/section-order'}" method="post" class="d-flex gap-1">
+                                    <input type="hidden" name="section" th:value="${sec}">
+                                    <button name="action" value="UP" class="btn btn-outline-secondary btn-sm py-0">↑</button>
+                                    <button name="action" value="DOWN" class="btn btn-outline-secondary btn-sm py-0">↓</button>
+                                    <button name="action" value="REMOVE" class="btn btn-outline-danger btn-sm py-0">✕</button>
+                                </form>
+                            </li>
+                        </ul>
+                        <form th:action="@{'/events/' + ${event.id} + '/section-order'}" method="post">
+                            <input type="hidden" name="section" value="ALL">
+                            <button name="action" value="RESET" class="btn btn-sm btn-outline-primary w-100">Restore All Sections</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: DYNAMIC FORM BUILDER -->
+        <div class="tab-pane fade" th:classappend="${param.tab != null && param.tab[0] == 'form'} ? 'show active'" id="tab-form">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <div class="card border-0 shadow-sm p-4">
+                        <h5 class="fw-bold mb-3">Add Form Field</h5>
+                        <form th:action="@{'/events/' + ${event.id} + '/fields/add'}" method="post">
+                            <div class="mb-3"><label class="form-label">Field Label *</label><input type="text" name="label" class="form-control" placeholder="e.g., College Name, Course, Age" required></div>
+                            <div class="mb-3"><label class="form-label">Field Type *</label>
+                                <select name="fieldType" class="form-select">
+                                    <option value="text">Short Text</option>
+                                    <option value="textarea">Long Text</option>
+                                    <option value="email">Email</option>
+                                    <option value="tel">Phone Number</option>
+                                    <option value="number">Number</option>
+                                    <option value="select">Dropdown</option>
+                                    <option value="radio">Radio Buttons</option>
+                                    <option value="checkbox">Checkbox</option>
+                                    <option value="date">Date</option>
+                                </select>
+                            </div>
+                            <div class="mb-3"><label class="form-label">Options (Comma separated, for Dropdown/Radio/Checkbox)</label><input type="text" name="optionsCsv" class="form-control" placeholder="e.g., 1st Year, 2nd Year, 3rd Year"></div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" name="required" value="true" id="reqCheck" checked>
+                                <label class="form-check-label" for="reqCheck">Mandatory Field</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">+ Add Field</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="card border-0 shadow-sm p-4">
+                        <h5 class="fw-bold mb-3">Current Registration Form Fields</h5>
+                        <table class="table align-middle">
+                            <thead><tr><th>Label</th><th>Type</th><th>Required</th><th>Options</th><th>Action</th></tr></thead>
+                            <tbody>
+                            <tr th:each="f : ${fields}">
+                                <td class="fw-semibold" th:text="${f.label}"></td>
+                                <td><span class="badge bg-info text-dark" th:text="${f.fieldType}"></span></td>
+                                <td th:text="${f.required ? 'Yes' : 'Optional'}"></td>
+                                <td class="small text-muted" th:text="${f.optionsCsv}"></td>
+                                <td>
+                                    <form th:action="@{'/events/' + ${event.id} + '/fields/' + ${f.id} + '/delete'}" method="post">
+                                        <button class="btn btn-sm btn-outline-danger">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: TICKET CATEGORIES -->
+        <div class="tab-pane fade" th:classappend="${param.tab != null && param.tab[0] == 'tickets'} ? 'show active'" id="tab-tickets">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <div class="card border-0 shadow-sm p-4">
+                        <h5 class="fw-bold mb-3">Add Ticket Category (Free)</h5>
+                        <form th:action="@{'/events/' + ${event.id} + '/tickets/add'}" method="post">
+                            <div class="mb-3"><label class="form-label">Category Name *</label><input type="text" name="name" class="form-control" placeholder="e.g., Student Pass, VIP, General" required></div>
+                            <div class="mb-3"><label class="form-label">Seat Capacity *</label><input type="number" name="capacity" class="form-control" min="1" value="50" required></div>
+                            <div class="mb-3"><label class="form-label">Registration Start Date *</label><input type="date" name="regStartDate" class="form-control" required></div>
+                            <div class="mb-3"><label class="form-label">Registration End Date *</label><input type="date" name="regEndDate" class="form-control" required></div>
+                            <button type="submit" class="btn btn-primary w-100">+ Add Ticket Category</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="card border-0 shadow-sm p-4">
+                        <h5 class="fw-bold mb-3">Configured Ticket Tiers</h5>
+                        <table class="table align-middle">
+                            <thead><tr><th>Category</th><th>Booked / Cap</th><th>Remaining</th><th>Window</th><th>Action</th></tr></thead>
+                            <tbody>
+                            <tr th:each="t : ${tickets}">
+                                <td class="fw-bold" th:text="${t.name}"></td>
+                                <td th:text="${t.bookedCount} + ' / ' + ${t.capacity}"></td>
+                                <td><span class="badge bg-success" th:text="${t.remainingSeats}"></span></td>
+                                <td class="small" th:text="${t.regStartDate} + ' to ' + ${t.regEndDate}"></td>
+                                <td>
+                                    <form th:action="@{'/events/' + ${event.id} + '/tickets/' + ${t.id} + '/delete'}" method="post">
+                                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: PARTICIPANTS & CSV EXPORT -->
+        <div class="tab-pane fade" th:classappend="${param.tab != null && param.tab[0] == 'participants'} ? 'show active'" id="tab-participants">
+            <div class="card border-0 shadow-sm p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Registered Participants</h5>
+                    <a th:href="@{'/events/' + ${event.id} + '/export-csv'}" class="btn btn-success btn-sm">⬇ Export CSV</a>
+                </div>
+                <form th:action="@{'/events/' + ${event.id} + '/manage'}" method="get" class="row g-2 mb-3">
+                    <input type="hidden" name="tab" value="participants">
+                    <div class="col-md-4"><input type="text" name="search" class="form-control form-control-sm" placeholder="Search name, email or phone..." th:value="${param.search}"></div>
+                    <div class="col-md-3">
+                        <select name="ticketFilter" class="form-select form-select-sm">
+                            <option value="">All Ticket Categories</option>
+                            <option th:each="t : ${tickets}" th:value="${t.id}" th:text="${t.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3"><input type="date" name="dateFilter" class="form-control form-control-sm" th:value="${param.dateFilter}"></div>
+                    <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100">Filter</button></div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm align-middle">
+                        <thead class="table-light"><tr><th>Reg ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Ticket</th><th>Submitted Answers</th><th>Date</th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${registrations}">
+                            <td><code th:text="${r.registrationCode}"></code></td>
+                            <td th:text="${r.participantName}"></td>
+                            <td th:text="${r.participantEmail}"></td>
+                            <td th:text="${r.participantPhone}"></td>
+                            <td><span class="badge bg-secondary" th:text="${r.ticketCategory.name}"></span></td>
+                            <td class="small" th:text="${r.formResponsesJson}"></td>
+                            <td class="small" th:text="${#temporals.format(r.registeredAt, 'yyyy-MM-dd HH:mm')}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: EDIT BASIC EVENT DETAILS -->
+        <div class="tab-pane fade" id="tab-edit">
+            <div class="card border-0 shadow-sm p-4">
+                <h5 class="fw-bold mb-3">Edit Basic Event Details</h5>
+                <form action="/events/save" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="id" th:value="${event.id}">
+                    <div class="row g-3">
+                        <div class="col-md-8"><label class="form-label">Event Name</label><input type="text" name="name" class="form-control" th:value="${event.name}" required></div>
+                        <div class="col-md-4"><label class="form-label">Category</label><input type="text" name="category" class="form-control" th:value="${event.category}" required></div>
+                        <div class="col-12"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="2" required th:text="${event.description}"></textarea></div>
+                        <div class="col-md-4"><label class="form-label">Date</label><input type="date" name="eventDate" class="form-control" th:value="${event.eventDate}" required></div>
+                        <div class="col-md-4"><label class="form-label">Start Time</label><input type="time" name="startTime" class="form-control" th:value="${event.startTime}" required></div>
+                        <div class="col-md-4"><label class="form-label">End Time</label><input type="time" name="endTime" class="form-control" th:value="${event.endTime}" required></div>
+                        <div class="col-md-4"><label class="form-label">Mode</label><input type="text" name="mode" class="form-control" th:value="${event.mode}" required></div>
+                        <div class="col-md-8"><label class="form-label">Venue</label><input type="text" name="venue" class="form-control" th:value="${event.venue}" required></div>
+                        <div class="col-md-6"><label class="form-label">Organizer Name</label><input type="text" name="organizerName" class="form-control" th:value="${event.organizerName}" required></div>
+                        <div class="col-md-6"><label class="form-label">Contact Info</label><input type="text" name="contactInfo" class="form-control" th:value="${event.contactInfo}" required></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3">Update Details</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

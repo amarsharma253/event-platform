@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <title>Organization Dashboard</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark px-4">
+    <a class="navbar-brand fw-bold" href="/dashboard">EventPlatform | <span th:text="${org.name}"></span></a>
+    <div>
+        <a href="/events/new" class="btn btn-primary btn-sm me-2">+ Create Event</a>
+        <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card p-3 border-0 shadow-sm"><div class="text-muted small">Total Events</div><h2 class="fw-bold mb-0" th:text="${totalEvents}">0</h2></div></div>
+        <div class="col-md-4"><div class="card p-3 border-0 shadow-sm"><div class="text-muted small">Active (Published) Events</div><h2 class="fw-bold text-success mb-0" th:text="${activeEvents}">0</h2></div></div>
+        <div class="col-md-4"><div class="card p-3 border-0 shadow-sm"><div class="text-muted small">Total Registrations</div><h2 class="fw-bold text-primary mb-0" th:text="${totalRegistrations}">0</h2></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm p-3 mb-4">
+                <h5 class="fw-bold mb-3">Upcoming Events</h5>
+                <div th:if="${#lists.isEmpty(upcomingEvents)}" class="text-muted small">No upcoming events yet. Click "+ Create Event" to start!</div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(upcomingEvents)}">
+                    <table class="table align-middle">
+                        <thead><tr><th>Event</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                        <tr th:each="ev : ${upcomingEvents}">
+                            <td><strong th:text="${ev.name}"></strong><br><small class="text-muted" th:text="${ev.category}"></small></td>
+                            <td th:text="${ev.eventDate}"></td>
+                            <td><span class="badge bg-secondary" th:text="${ev.status}"></span></td>
+                            <td><a th:href="@{'/events/' + ${ev.id} + '/manage'}" class="btn btn-sm btn-outline-primary">Manage</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm p-3">
+                <h5 class="fw-bold mb-3">Past Events</h5>
+                <div th:if="${#lists.isEmpty(pastEvents)}" class="text-muted small">No past events.</div>
+                <table class="table align-middle" th:unless="${#lists.isEmpty(pastEvents)}">
+                    <thead><tr><th>Event</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody>
+                    <tr th:each="ev : ${pastEvents}">
+                        <td th:text="${ev.name}"></td>
+                        <td th:text="${ev.eventDate}"></td>
+                        <td th:text="${ev.status}"></td>
+                        <td><a th:href="@{'/events/' + ${ev.id} + '/manage'}" class="btn btn-sm btn-outline-secondary">View</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm p-3">
+                <h5 class="fw-bold mb-3">Recent Registrations</h5>
+                <div th:if="${#lists.isEmpty(recentRegs)}" class="text-muted small">No registrations yet.</div>
+                <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(recentRegs)}">
+                    <li class="list-group-item px-0" th:each="r : ${recentRegs}">
+                        <div class="fw-semibold" th:text="${r.participantName}"></div>
+                        <small class="text-muted" th:text="${r.event.name} + ' • ' + ${r.ticketCategory.name}"></small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

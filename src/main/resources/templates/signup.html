@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <title>Organization Sign Up</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 p-4">
+                <h3 class="fw-bold mb-1">Create Organization Account</h3>
+                <p class="text-muted small mb-4">Launch events, customize landing pages & manage registrations</p>
+                <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+                <form action="/signup" method="post" enctype="multipart/form-data">
+                    <div class="mb-3"><label class="form-label">Organization Name *</label><input type="text" name="name" class="form-control" required></div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Email *</label><input type="email" name="email" class="form-control" required></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Phone *</label><input type="tel" name="phone" class="form-control" required></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Password *</label><input type="password" name="password" class="form-control" minlength="6" required></div>
+                    <div class="mb-3"><label class="form-label">Organization Logo</label><input type="file" name="logo" class="form-control" accept="image/*"></div>
+                    <div class="mb-3"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="2"></textarea></div>
+                    <button type="submit" class="btn btn-primary w-100">Register Organization</button>
+                </form>
+                <div class="text-center mt-3"><a href="/login">Already have an account? Login</a></div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

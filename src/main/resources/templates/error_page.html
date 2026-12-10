@@ -1,0 +1,17 @@
+<!-- error_page.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <title>Notice</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5 text-center">
+    <div class="card border-0 shadow-sm p-4 mx-auto" style="max-width: 500px;">
+        <h4 class="text-danger fw-bold">Notice</h4>
+        <p th:text="${message}"></p>
+        <a href="/" class="btn btn-primary btn-sm">Go Home</a>
+    </div>
+</div>
+</body>
+</html>

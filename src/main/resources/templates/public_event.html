@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <title th:text="${event.name}">Event Page</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body th:style="'font-family:' + ${event.fontFamily} + '; background-color: #f8f9fa;'">
+
+<div th:if="${isPreview}" class="bg-warning text-dark text-center py-2 fw-bold">
+    PREVIEW MODE — Publish the event to accept public registrations.
+</div>
+
+<!-- Hero Banner -->
+<div class="text-white py-5" th:style="'background-color:' + ${event.themeColor}">
+    <div class="container">
+        <img th:if="${event.logoUrl}" th:src="${event.logoUrl}" height="60" class="rounded mb-3 bg-white p-1">
+        <span class="badge bg-light text-dark mb-2" th:text="${event.category}"></span>
+        <h1 class="display-5 fw-bold" th:text="${event.pageHeading != null && !event.pageHeading.isBlank() ? event.pageHeading : event.name}"></h1>
+        <p class="lead mb-3" th:text="${event.description}"></p>
+        <div class="d-flex flex-wrap gap-4 small">
+            <span>📅 <strong th:text="${event.eventDate}"></strong> (<span th:text="${event.startTime} + ' - ' + ${event.endTime}"></span>)</span>
+            <span>📍 <strong th:text="${event.mode} + ': ' + ${event.venue}"></strong></span>
+            <span>🎟 Remaining Seats: <strong th:text="${totalRemaining}"></strong></span>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <img th:if="${event.bannerUrl}" th:src="${event.bannerUrl}" class="img-fluid rounded shadow-sm mb-4 w-100" style="max-height: 360px; object-fit: cover;">
+
+    <div class="row g-4">
+        <!-- Left: Ordered Landing Page Sections -->
+        <div class="col-lg-7">
+            <div th:if="${event.highlights != null && !event.highlights.isBlank()}" class="card border-0 shadow-sm p-4 mb-3">
+                <h5 class="fw-bold" th:style="'color:' + ${event.themeColor}">Event Highlights</h5>
+                <p class="mb-0" style="white-space: pre-line;" th:text="${event.highlights}"></p>
+            </div>
+
+            <div th:each="sec : ${sectionsList}">
+                <div th:if="${sec == 'ABOUT' && event.aboutSection != null && !event.aboutSection.isBlank()}" class="card border-0 shadow-sm p-4 mb-3">
+                    <h5 class="fw-bold" th:style="'color:' + ${event.themeColor}">About the Event</h5>
+                    <p class="mb-0" style="white-space: pre-line;" th:text="${event.aboutSection}"></p>
+                </div>
+                <div th:if="${sec == 'SCHEDULE' && event.scheduleSection != null && !event.scheduleSection.isBlank()}" class="card border-0 shadow-sm p-4 mb-3">
+                    <h5 class="fw-bold" th:style="'color:' + ${event.themeColor}">Event Schedule</h5>
+                    <p class="mb-0" style="white-space: pre-line;" th:text="${event.scheduleSection}"></p>
+                </div>
+                <div th:if="${sec == 'SPEAKERS' && event.speakersSection != null && !event.speakersSection.isBlank()}" class="card border-0 shadow-sm p-4 mb-3">
+                    <h5 class="fw-bold" th:style="'color:' + ${event.themeColor}">Speakers / Guests</h5>
+                    <p class="mb-0" style="white-space: pre-line;" th:text="${event.speakersSection}"></p>
+                </div>
+                <div th:if="${sec == 'SPONSORS' && event.sponsorsSection != null && !event.sponsorsSection.isBlank()}" class="card border-0 shadow-sm p-4 mb-3">
+                    <h5 class="fw-bold" th:style="'color:' + ${event.themeColor}">Sponsors</h5>
+                    <p class="mb-0" style="white-space: pre-line;" th:text="${event.sponsorsSection}"></p>
+                </div>
+                <div th:if="${sec == 'VENUE'}" class="card border-0 shadow-sm p-4 mb-3">
+                    <h5 class="fw-bold" th:style="'color:' + ${event.themeColor}">Venue Details</h5>
+                    <p class="mb-0"><strong th:text="${event.mode}"></strong> — <span th:text="${event.venue}"></span></p>
+                </div>
+                <div th:if="${sec == 'FAQS' && event.faqsSection != null && !event.faqsSection.isBlank()}" class="card border-0 shadow-sm p-4 mb-3">
+                    <h5 class="fw-bold" th:style="'color:' + ${event.themeColor}">FAQs</h5>
+                    <p class="mb-0" style="white-space: pre-line;" th:text="${event.faqsSection}"></p>
+                </div>
+                <div th:if="${sec == 'CONTACT'}" class="card border-0 shadow-sm p-4 mb-3">
+                    <h5 class="fw-bold" th:style="'color:' + ${event.themeColor}">Contact Information</h5>
+                    <p class="mb-0">Organizer: <strong th:text="${event.organizerName}"></strong> | <span th:text="${event.contactInfo}"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Ticket Selection & Dynamic Registration Form -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow p-4 sticky-top" style="top: 20px;">
+                <h4 class="fw-bold mb-3">Register Now (Free)</h4>
+
+                <div th:if="${totalRemaining <= 0}" class="alert alert-danger">
+                    Sold Out! All seats have been booked.
+                </div>
+
+                <form th:if="${totalRemaining > 0}" th:action="@{'/event/' + ${event.slug} + '/register'}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select Ticket Category *</label>
+                        <select name="ticketCategoryId" class="form-select" required>
+                            <option th:each="t : ${tickets}" th:if="${t.remainingSeats > 0}"
+                                    th:value="${t.id}" th:text="${t.name} + ' (' + ${t.remainingSeats} + ' seats left)'"></option>
+                        </select>
+                    </div>
+
+                    <!-- Dynamic Fields Loop -->
+                    <div class="mb-3" th:each="f : ${fields}">
+                        <label class="form-label">
+                            <span th:text="${f.label}"></span>
+                            <span th:if="${f.required}" class="text-danger">*</span>
+                        </label>
+
+                        <input th:if="${f.fieldType == 'text' || f.fieldType == 'email' || f.fieldType == 'tel' || f.fieldType == 'number' || f.fieldType == 'date'}"
+                               th:type="${f.fieldType}" th:name="'field_' + ${f.id}" class="form-control" th:required="${f.required}">
+
+                        <textarea th:if="${f.fieldType == 'textarea'}"
+                                  th:name="'field_' + ${f.id}" class="form-control" rows="2" th:required="${f.required}"></textarea>
+
+                        <select th:if="${f.fieldType == 'select'}" th:name="'field_' + ${f.id}" class="form-select" th:required="${f.required}">
+                            <option value="">-- Choose --</option>
+                            <option th:each="opt : ${#strings.arraySplit(f.optionsCsv, ',')}" th:value="${#strings.trim(opt)}" th:text="${#strings.trim(opt)}"></option>
+                        </select>
+
+                        <div th:if="${f.fieldType == 'radio'}">
+                            <div class="form-check" th:each="opt : ${#strings.arraySplit(f.optionsCsv, ',')}">
+                                <input class="form-check-input" type="radio" th:name="'field_' + ${f.id}" th:value="${#strings.trim(opt)}" th:required="${f.required}">
+                                <label class="form-check-label" th:text="${#strings.trim(opt)}"></label>
+                            </div>
+                        </div>
+
+                        <div th:if="${f.fieldType == 'checkbox'}">
+                            <div class="form-check" th:each="opt : ${#strings.arraySplit(f.optionsCsv, ',')}">
+                                <input class="form-check-input" type="checkbox" th:name="'field_' + ${f.id}" th:value="${#strings.trim(opt)}">
+                                <label class="form-check-label" th:text="${#strings.trim(opt)}"></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn text-white w-100 py-2 fw-bold" th:disabled="${isPreview}"
+                            th:style="'background-color:' + ${event.themeColor}">Complete Registration</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

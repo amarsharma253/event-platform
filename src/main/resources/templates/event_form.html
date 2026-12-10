@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <title>Event Details</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark px-4">
+    <a class="navbar-brand fw-bold" href="/dashboard">← Back to Dashboard</a>
+</nav>
+<div class="container py-4">
+    <div class="card border-0 shadow-sm p-4 mx-auto" style="max-width: 800px;">
+        <h4 class="fw-bold mb-3" th:text="${event.id == null ? 'Create New Event' : 'Edit Event Details'}"></h4>
+        <form action="/events/save" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="id" th:value="${event.id}">
+            <div class="row g-3">
+                <div class="col-md-8"><label class="form-label">Event Name *</label><input type="text" name="name" class="form-control" th:value="${event.name}" required></div>
+                <div class="col-md-4"><label class="form-label">Category *</label>
+                    <select name="category" class="form-select">
+                        <option value="Tech & Hackathon" th:selected="${event.category == 'Tech & Hackathon'}">Tech & Hackathon</option>
+                        <option value="Workshop" th:selected="${event.category == 'Workshop'}">Workshop</option>
+                        <option value="Conference" th:selected="${event.category == 'Conference'}">Conference</option>
+                        <option value="Cultural / Fest" th:selected="${event.category == 'Cultural / Fest'}">Cultural / Fest</option>
+                    </select>
+                </div>
+                <div class="col-12"><label class="form-label">Description *</label><textarea name="description" class="form-control" rows="3" required th:text="${event.description}"></textarea></div>
+                <div class="col-md-4"><label class="form-label">Date *</label><input type="date" name="eventDate" class="form-control" th:value="${event.eventDate}" required></div>
+                <div class="col-md-4"><label class="form-label">Start Time *</label><input type="time" name="startTime" class="form-control" th:value="${event.startTime}" required></div>
+                <div class="col-md-4"><label class="form-label">End Time *</label><input type="time" name="endTime" class="form-control" th:value="${event.endTime}" required></div>
+                <div class="col-md-4"><label class="form-label">Mode *</label>
+                    <select name="mode" class="form-select">
+                        <option value="OFFLINE" th:selected="${event.mode == 'OFFLINE'}">Offline (In-Person)</option>
+                        <option value="ONLINE" th:selected="${event.mode == 'ONLINE'}">Online (Virtual)</option>
+                    </select>
+                </div>
+                <div class="col-md-8"><label class="form-label">Venue / Meeting Link *</label><input type="text" name="venue" class="form-control" th:value="${event.venue}" required></div>
+                <div class="col-md-6"><label class="form-label">Organizer Name *</label><input type="text" name="organizerName" class="form-control" th:value="${event.organizerName}" required></div>
+                <div class="col-md-6"><label class="form-label">Contact Info (Email / Phone) *</label><input type="text" name="contactInfo" class="form-control" th:value="${event.contactInfo}" required></div>
+                <div class="col-md-6"><label class="form-label">Event Banner Image</label><input type="file" name="banner" class="form-control" accept="image/*"></div>
+                <div class="col-md-6"><label class="form-label">Event Logo</label><input type="file" name="logo" class="form-control" accept="image/*"></div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-4 px-4">Save & Continue to Builders →</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
